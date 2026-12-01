@@ -65,7 +65,7 @@ test "compile_plan_to_rlm_options merges task and budget patch" {
     long_run: None,
   }
   let opts = compile_plan_to_rlm_options(plan)
-  inspect(opts.task, content="Some(\"find token\")")
+  assert_eq(opts.task, Some("find token"))
   inspect(opts.budget.max_steps, content="9")
   inspect(opts.require_prompt_read_before_finalize, content="false")
 }
@@ -113,7 +113,7 @@ test "run_planned_rlm runs single mode with compiled options" {
 ///|
 test "run_planned_rlm runs long_run mode with hooks" {
   let long_run : PlannerLongRunSpec = {
-    objectives: [{ key: "score", direction: Minimize, weight: 1.0 }],
+    objectives: [{ key: "score", direction: Minimize, weight: 1.0, }],
     constraints: [],
     max_iterations: Some(2),
     stop_when_no_accept: Some(true),
@@ -131,14 +131,14 @@ test "run_planned_rlm runs long_run mode with hooks" {
     long_run: Some(long_run),
   }
 
-  let hooks : PlannedLongRunHooks[Int, Int] = {
+  let hooks : PlannedLongRunHooks[Int32, Int32] = {
     baseline: snapshot({ "score": 10.0 }),
     initial_state: 0,
     max_iterations: Some(3),
     stop_when_no_accept: Some(true),
     generate_candidates: fn(context, _plan) {
       if context.iteration == 0 {
-        [{ id: "cand-5", input: 5 }]
+        [{ id: "cand-5", input: 5, }]
       } else {
         []
       }

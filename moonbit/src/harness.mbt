@@ -5,7 +5,7 @@
 pub fn[T, U] select_untried_candidates(
   pool : Array[T],
   rounds : Array[RoundSummary],
-  candidate_limit : Int,
+  candidate_limit : Int32,
   to_candidate : (T) -> ImprovementCandidate[U],
 ) -> Array[ImprovementCandidate[U]] {
   if candidate_limit <= 0 {

@@ -5,9 +5,9 @@
 pub fn objective(
   key : String,
   direction : MetricDirection,
-  weight? : Double = 1.0,
+  weight~ : Double = 1.0,
 ) -> ImprovementObjective {
-  { key, direction, weight }
+  { key, direction, weight, }
 }
 
 ///|
@@ -15,41 +15,41 @@ pub fn constraint(
   key : String,
   comparator : MetricComparator,
   value : Double,
-  source? : ConstraintSource = Absolute,
+  source~ : ConstraintSource = Absolute,
 ) -> ImprovementConstraint {
-  { key, comparator, value, source }
+  { key, comparator, value, source, }
 }
 
 ///|
 pub fn policy(
   objectives : Array[ImprovementObjective],
-  constraints? : Array[ImprovementConstraint] = [],
-  min_score_delta? : Double = 0.0,
+  constraints~ : Array[ImprovementConstraint] = [],
+  min_score_delta~ : Double = 0.0,
 ) -> ImprovementPolicy {
-  { objectives, constraints, min_score_delta }
+  { objectives, constraints, min_score_delta, }
 }
 
 ///|
 pub fn snapshot(
   metrics : Map[String, Double],
-  gates? : Map[String, Bool] = {},
+  gates~ : Map[String, Bool] = {},
 ) -> MetricSnapshot {
-  { metrics, gates }
+  { metrics, gates, }
 }
 
 ///|
 pub fn[T] candidate(id : String, input : T) -> ImprovementCandidate[T] {
-  { id, input }
+  { id, input, }
 }
 
 ///|
 pub fn[T, S] objective_metric_symbol(
   key : String,
   direction : MetricDirection,
-  read : (ImprovementCandidate[T], Int, S) -> Result[Double, String],
-  weight? : Double = 1.0,
+  read : (ImprovementCandidate[T], Int32, S) -> Result[Double, String],
+  weight~ : Double = 1.0,
 ) -> ObjectiveMetricSymbol[T, S] {
-  { key, direction, weight, read }
+  { key, direction, weight, read, }
 }
 
 ///|
@@ -57,18 +57,18 @@ pub fn[T, S] constraint_metric_symbol(
   key : String,
   comparator : MetricComparator,
   value : Double,
-  read : (ImprovementCandidate[T], Int, S) -> Result[Double, String],
-  source? : ConstraintSource = Absolute,
+  read : (ImprovementCandidate[T], Int32, S) -> Result[Double, String],
+  source~ : ConstraintSource = Absolute,
 ) -> ConstraintMetricSymbol[T, S] {
-  { key, comparator, value, source, read }
+  { key, comparator, value, source, read, }
 }
 
 ///|
 pub fn round_summary(
   result_ids : Array[String],
-  accepted_count : Int,
+  accepted_count : Int32,
 ) -> RoundSummary {
-  { result_ids, accepted_count }
+  { result_ids, accepted_count, }
 }
 
 ///|
@@ -187,7 +187,7 @@ pub fn[T] ImprovementReport::best_accepted(
 ///|
 pub fn[T, S] LongRunIterationContext::iteration(
   self : LongRunIterationContext[T, S],
-) -> Int {
+) -> Int32 {
   self.iteration
 }
 
@@ -201,7 +201,7 @@ pub fn[T, S] LongRunImprovementReport::final_baseline(
 ///|
 pub fn[T, S] LongRunImprovementReport::accepted_history_length(
   self : LongRunImprovementReport[T, S],
-) -> Int {
+) -> Int32 {
   self.accepted_history.length()
 }
 
@@ -218,30 +218,30 @@ pub fn ProgramMode::long_run() -> ProgramMode {
 ///|
 pub fn program_plan(
   mode : ProgramMode,
-  candidate_limit : Int,
-  max_iterations : Int,
-  stop_when_no_accept? : Bool = true,
+  candidate_limit : Int32,
+  max_iterations : Int32,
+  stop_when_no_accept~ : Bool = true,
 ) -> ProgramPlan {
-  { mode, candidate_limit, max_iterations, stop_when_no_accept }
+  { mode, candidate_limit, max_iterations, stop_when_no_accept, }
 }
 
 ///|
 pub fn planner_budget_patch(
-  max_steps? : Int? = None,
-  max_sub_calls? : Int? = None,
-  max_depth? : Int? = None,
-  max_prompt_read_chars? : Int? = None,
+  max_steps~ : Int32? = None,
+  max_sub_calls~ : Int32? = None,
+  max_depth~ : Int32? = None,
+  max_prompt_read_chars~ : Int32? = None,
 ) -> RLMBudgetPatch {
-  { max_steps, max_sub_calls, max_depth, max_prompt_read_chars }
+  { max_steps, max_sub_calls, max_depth, max_prompt_read_chars, }
 }
 
 ///|
 pub fn planner_objective_spec(
   key : String,
   direction : MetricDirection,
-  weight? : Double = 1.0,
+  weight~ : Double = 1.0,
 ) -> PlannerObjectiveSpec {
-  { key, direction, weight }
+  { key, direction, weight, }
 }
 
 ///|
@@ -249,18 +249,18 @@ pub fn planner_constraint_spec(
   key : String,
   comparator : MetricComparator,
   value : Double,
-  source? : ConstraintSource = Absolute,
+  source~ : ConstraintSource = Absolute,
 ) -> PlannerConstraintSpec {
-  { key, comparator, value, source }
+  { key, comparator, value, source, }
 }
 
 ///|
 pub fn planner_long_run_spec(
   objectives : Array[PlannerObjectiveSpec],
-  constraints? : Array[PlannerConstraintSpec] = [],
-  max_iterations? : Int? = None,
-  stop_when_no_accept? : Bool? = None,
-  min_score_delta? : Double? = None,
+  constraints~ : Array[PlannerConstraintSpec] = [],
+  max_iterations~ : Int32? = None,
+  stop_when_no_accept~ : Bool? = None,
+  min_score_delta~ : Double? = None,
 ) -> PlannerLongRunSpec {
   {
     objectives,
@@ -275,11 +275,11 @@ pub fn planner_long_run_spec(
 pub fn planner_plan(
   mode : ProgramMode,
   task : String,
-  profile? : RLMProfile? = None,
-  budget? : RLMBudgetPatch? = None,
-  require_prompt_read_before_finalize? : Bool? = None,
-  symbols? : Array[String] = [],
-  long_run? : PlannerLongRunSpec? = None,
+  profile~ : RLMProfile? = None,
+  budget~ : RLMBudgetPatch? = None,
+  require_prompt_read_before_finalize~ : Bool? = None,
+  symbols~ : Array[String] = [],
+  long_run~ : PlannerLongRunSpec? = None,
 ) -> RLMPlannerPlan {
   {
     kind: "rlm_plan",
@@ -306,9 +306,9 @@ pub fn[T, S] planned_long_run_hooks(
     LongRunIterationContext[T, S],
     RLMPlannerPlan,
   ) -> Result[MetricSnapshot, String],
-  max_iterations? : Int? = None,
-  stop_when_no_accept? : Bool? = None,
-  on_accepted? : ((ImprovementResult[T], S) -> S)? = None,
+  max_iterations~ : Int32? = None,
+  stop_when_no_accept~ : Bool? = None,
+  on_accepted~ : ((ImprovementResult[T], S) -> S)? = None,
 ) -> PlannedLongRunHooks[T, S] {
   {
     baseline,
@@ -373,29 +373,29 @@ pub fn dsl_prompt_meta() -> RLMDSL {
 }
 
 ///|
-pub fn dsl_slice_prompt(start : Int, end : Int, out : String) -> RLMDSL {
+pub fn dsl_slice_prompt(start : Int32, end : Int32, out : String) -> RLMDSL {
   SlicePrompt(start, end, out)
 }
 
 ///|
 pub fn dsl_find(
   needle : String,
-  from? : Int = 0,
-  out? : String = "hits",
+  from~ : Int32 = 0,
+  out~ : String = "hits",
 ) -> RLMDSL {
   Find(needle, from, out)
 }
 
 ///|
-pub fn dsl_chunk_newlines(max_lines : Int, out : String) -> RLMDSL {
+pub fn dsl_chunk_newlines(max_lines : Int32, out : String) -> RLMDSL {
   ChunkNewlines(max_lines, out)
 }
 
 ///|
 pub fn dsl_doc_parse(
-  format? : String? = None,
-  delimiter? : String? = None,
-  out? : String = "doc",
+  format~ : String? = None,
+  delimiter~ : String? = None,
+  out~ : String = "doc",
 ) -> RLMDSL {
   DocParse(format, delimiter, out)
 }
@@ -422,9 +422,9 @@ pub fn dsl_doc_table_sum(
 pub fn dsl_doc_select_rows(
   in_key : String,
   column : Json,
-  comparator? : String? = None,
-  value? : Json? = None,
-  out? : String = "rows",
+  comparator~ : String? = None,
+  value~ : Json? = None,
+  out~ : String = "rows",
 ) -> RLMDSL {
   DocSelectRows(in_key, column, comparator, value, out)
 }
@@ -434,32 +434,35 @@ pub fn dsl_doc_project_columns(
   in_key : String,
   columns : Array[Json],
   out : String,
-  separator? : String? = None,
-  include_header? : Bool? = None,
+  separator~ : String? = None,
+  include_header~ : Bool? = None,
 ) -> RLMDSL {
   DocProjectColumns(in_key, columns, out, separator, include_header)
 }
 
 ///|
 pub fn dsl_chunk_tokens(
-  max_tokens : Int,
-  overlap? : Int? = None,
-  out? : String = "chunks",
+  max_tokens : Int32,
+  overlap~ : Int32? = None,
+  out~ : String = "chunks",
 ) -> RLMDSL {
   ChunkTokens(max_tokens, overlap, out)
 }
 
 ///|
 pub fn dsl_sum_csv_column(
-  column : Int,
-  delimiter? : String? = None,
-  out? : String = "total",
+  column : Int32,
+  delimiter~ : String? = None,
+  out~ : String = "total",
 ) -> RLMDSL {
   SumCsvColumn(column, delimiter, out)
 }
 
 ///|
-pub fn dsl_pick_word(index? : Int? = None, out? : String = "picked") -> RLMDSL {
+pub fn dsl_pick_word(
+  index~ : Int32? = None,
+  out~ : String = "picked",
+) -> RLMDSL {
   PickWord(index, out)
 }
 
@@ -467,8 +470,8 @@ pub fn dsl_pick_word(index? : Int? = None, out? : String = "picked") -> RLMDSL {
 pub fn dsl_call_symbol(
   symbol : String,
   out : String,
-  args? : Json? = None,
-  input? : Json? = None,
+  args~ : Json? = None,
+  input~ : Json? = None,
 ) -> RLMDSL {
   CallSymbol(symbol, out, args, input)
 }
@@ -478,8 +481,8 @@ pub fn dsl_sub_map(
   in_key : String,
   query_template : String,
   out : String,
-  limit? : Int? = None,
-  concurrency? : Int? = None,
+  limit~ : Int32? = None,
+  concurrency~ : Int32? = None,
 ) -> RLMDSL {
   SubMap(in_key, query_template, out, limit, concurrency)
 }

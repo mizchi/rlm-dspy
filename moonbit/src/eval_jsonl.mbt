@@ -10,7 +10,7 @@ pub fn parse_eval_jsonl(input : String) -> Result[Array[EvalCase], String] {
       continue
     }
 
-    let parsed = try? @json.parse(line)
+    let parsed = Ok(@json.parse(line)) catch { error => Err(error) }
     let value = match parsed {
       Ok(v) => v
       Err(_) => return Err("invalid_jsonl_line:\{line_no}")
@@ -27,7 +27,10 @@ pub fn parse_eval_jsonl(input : String) -> Result[Array[EvalCase], String] {
 }
 
 ///|
-fn validate_eval_case(input : Json, line_no : Int) -> Result[EvalCase, String] {
+fn validate_eval_case(
+  input : Json,
+  line_no : Int32,
+) -> Result[EvalCase, String] {
   let row = match input {
     Json::Object(v) => v
     _ => return Err("line_\{line_no}:object_required")
@@ -88,13 +91,13 @@ fn validate_eval_case(input : Json, line_no : Int) -> Result[EvalCase, String] {
     Some(_) => return Err("line_\{line_no}:budget_invalid")
   }
 
-  Ok({ id, prompt, query, expected, metric, tags, budget })
+  Ok({ id, prompt, query, expected, metric, tags, budget, })
 }
 
 ///|
 fn parse_budget_patch(
   row : Map[String, Json],
-  line_no : Int,
+  line_no : Int32,
 ) -> Result[EvalBudgetPatch, String] {
   let max_steps = json_optional_int(row, "maxSteps")
   let max_sub_calls = json_optional_int(row, "maxSubCalls")
@@ -108,7 +111,7 @@ fn parse_budget_patch(
     return Err("line_\{line_no}:budget_invalid")
   }
 
-  Ok({ max_steps, max_sub_calls, max_depth, max_prompt_read_chars })
+  Ok({ max_steps, max_sub_calls, max_depth, max_prompt_read_chars, })
 }
 
 ///|
@@ -129,7 +132,7 @@ fn split_jsonl_lines(input : String) -> Array[String] {
 fn json_required_string(
   row : Map[String, Json],
   key : String,
-  line_no : Int,
+  line_no : Int32,
 ) -> Result[String, String] {
   match row.get(key) {
     Some(Json::String(v)) => Ok(v)
@@ -138,7 +141,7 @@ fn json_required_string(
 }
 
 ///|
-fn json_optional_int(row : Map[String, Json], key : String) -> Int? {
+fn json_optional_int(row : Map[String, Json], key : String) -> Int32? {
   match row.get(key) {
     Some(Json::Number(v, ..)) => Some(v.to_int())
     Some(Json::String(v)) =>
@@ -156,7 +159,7 @@ fn parse_jsonl_number(input : String) -> Double? {
   if trimmed == "" {
     return None
   }
-  let parsed = try? @json.parse(trimmed)
+  let parsed = Ok(@json.parse(trimmed)) catch { error => Err(error) }
   match parsed {
     Ok(Json::Number(v, ..)) => Some(v)
     _ => None

@@ -27,7 +27,7 @@ pub fn[T] run_improvement_loop(
     MetricSnapshot,
     String,
   ],
-  update_baseline_on_accept? : Bool = false,
+  update_baseline_on_accept~ : Bool = false,
 ) -> ImprovementReport[T] {
   let base_score = score_snapshot(baseline, policy)
   let mut current_baseline = baseline
@@ -105,7 +105,7 @@ pub fn[T] run_improvement_loop(
   }
 
   let best_accepted = pick_best_accepted(results)
-  { policy, baseline, baseline_score: base_score, results, best_accepted }
+  { policy, baseline, baseline_score: base_score, results, best_accepted, }
 }
 
 ///|

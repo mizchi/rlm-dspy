@@ -1,11 +1,11 @@
 ///|
 priv struct DummyProvider {
   responses : Array[String]
-  mut cursor : Int
+  mut cursor : Int32
 }
 
 ///|
-impl @llm.Provider for DummyProvider with stream(
+impl @llm.Provider for DummyProvider with fn stream(
   self,
   _messages,
   _tools,
@@ -25,7 +25,7 @@ impl @llm.Provider for DummyProvider with stream(
 }
 
 ///|
-impl @llm.Provider for DummyProvider with name(_self) -> String {
+impl @llm.Provider for DummyProvider with fn name(_self) -> String {
   "dummy"
 }
 
@@ -49,9 +49,9 @@ test "run_rlm_with_provider can execute JSON DSL loop" {
 ///|
 test "to_llm_messages maps all roles" {
   let messages : Array[RLMChatMessage] = [
-    { role: System, content: "sys" },
-    { role: User, content: "usr" },
-    { role: Assistant, content: "asst" },
+    { role: System, content: "sys", },
+    { role: User, content: "usr", },
+    { role: Assistant, content: "asst", },
   ]
   let out = to_llm_messages(messages)
   let roles : Array[String] = []
@@ -117,14 +117,14 @@ test "run_planned_rlm_with_provider runs long_run mode with hooks" {
     cursor: 0,
   }
 
-  let hooks : PlannedLongRunHooks[Int, Int] = {
+  let hooks : PlannedLongRunHooks[Int32, Int32] = {
     baseline: snapshot({ "score": 10.0 }),
     initial_state: 0,
     max_iterations: Some(3),
     stop_when_no_accept: Some(true),
     generate_candidates: fn(context, _plan) {
       if context.iteration == 0 {
-        [{ id: "cand-5", input: 5 }]
+        [{ id: "cand-5", input: 5, }]
       } else {
         []
       }
@@ -135,7 +135,7 @@ test "run_planned_rlm_with_provider runs long_run mode with hooks" {
     on_accepted: Some(fn(_accepted, state) { state + 1 }),
   }
 
-  let out : Result[PlannedRLMResult[Int, Int], String] = run_planned_rlm_with_provider(
+  let out : Result[PlannedRLMResult[Int32, Int32], String] = run_planned_rlm_with_provider(
     "opt",
     "prompt",
     provider,

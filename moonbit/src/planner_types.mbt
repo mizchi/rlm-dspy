@@ -1,9 +1,9 @@
 ///|
 pub struct RLMBudgetPatch {
-  max_steps : Int?
-  max_sub_calls : Int?
-  max_depth : Int?
-  max_prompt_read_chars : Int?
+  max_steps : Int32?
+  max_sub_calls : Int32?
+  max_depth : Int32?
+  max_prompt_read_chars : Int32?
 }
 
 ///|
@@ -25,7 +25,7 @@ pub struct PlannerConstraintSpec {
 pub struct PlannerLongRunSpec {
   objectives : Array[PlannerObjectiveSpec]
   constraints : Array[PlannerConstraintSpec]
-  max_iterations : Int?
+  max_iterations : Int32?
   stop_when_no_accept : Bool?
   min_score_delta : Double?
 }
@@ -33,7 +33,7 @@ pub struct PlannerLongRunSpec {
 ///|
 pub struct RLMPlannerPlan {
   kind : String
-  version : Int
+  version : Int32
   mode : ProgramMode
   task : String
   profile : RLMProfile?
@@ -47,7 +47,7 @@ pub struct RLMPlannerPlan {
 pub struct PlannedLongRunHooks[T, S] {
   baseline : MetricSnapshot
   initial_state : S
-  max_iterations : Int?
+  max_iterations : Int32?
   stop_when_no_accept : Bool?
   generate_candidates : (LongRunIterationContext[T, S], RLMPlannerPlan) -> Array[
     ImprovementCandidate[T],
