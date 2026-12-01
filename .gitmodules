@@ -1,0 +1,3 @@
+[submodule "moonbit/vendor/llm"]
+	path = moonbit/vendor/llm
+	url = https://github.com/mizchi/llm.git
