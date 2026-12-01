@@ -4,29 +4,29 @@
 ///|
 pub struct RLMOpenAIOptions {
   model : String
-  max_tokens : Int
+  max_tokens : Int32
   system_prompt : String
-  timeout_sec : Int
-  max_retries : Int
+  timeout_sec : Int32
+  max_retries : Int32
 }
 
 ///|
 pub fn default_rlm_openai_options(
-  model? : String = "gpt-4.1-mini",
-  max_tokens? : Int = 4096,
-  system_prompt? : String = "",
-  timeout_sec? : Int = 300,
-  max_retries? : Int = 3,
+  model~ : String = "gpt-4.1-mini",
+  max_tokens~ : Int32 = 4096,
+  system_prompt~ : String = "",
+  timeout_sec~ : Int32 = 300,
+  max_retries~ : Int32 = 3,
 ) -> RLMOpenAIOptions {
-  { model, max_tokens, system_prompt, timeout_sec, max_retries }
+  { model, max_tokens, system_prompt, timeout_sec, max_retries, }
 }
 
 ///|
 pub fn run_rlm_with_openai(
   prompt : String,
   api_key : String,
-  rlm_options? : RLMRunOptions = default_rlm_options(),
-  openai_options? : RLMOpenAIOptions = default_rlm_openai_options(),
+  rlm_options~ : RLMRunOptions = default_rlm_options(),
+  openai_options~ : RLMOpenAIOptions = default_rlm_openai_options(),
 ) -> Result[RLMResultPack, String] {
   let provider = @llm_openai.OpenAIProvider::new(
     api_key,
@@ -43,7 +43,7 @@ pub fn run_rlm_with_openai(
 pub fn run_rlm_with_provider(
   prompt : String,
   provider : &@llm.Provider,
-  options? : RLMRunOptions = default_rlm_options(),
+  options~ : RLMRunOptions = default_rlm_options(),
 ) -> Result[RLMResultPack, String] {
   run_rlm_from_json(
     prompt,
@@ -100,8 +100,8 @@ pub fn create_plan_with_provider(
   input : String,
   prompt : String,
   provider : &@llm.Provider,
-  available_symbols? : Array[String] = [],
-  planner_system_prompt? : String = default_planner_system_prompt(),
+  available_symbols~ : Array[String] = [],
+  planner_system_prompt~ : String = default_planner_system_prompt(),
 ) -> RLMPlannerPlan {
   let messages : Array[@llm.Message] = [
     @llm.Message::system(planner_system_prompt),
@@ -118,10 +118,10 @@ pub fn[T, S] run_planned_rlm_with_provider(
   input : String,
   prompt : String,
   provider : &@llm.Provider,
-  available_symbols? : Array[String] = [],
-  runtime_options? : RLMRunOptions? = None,
-  long_run? : PlannedLongRunHooks[T, S]? = None,
-  planner_system_prompt? : String = default_planner_system_prompt(),
+  available_symbols~ : Array[String] = [],
+  runtime_options~ : RLMRunOptions? = None,
+  long_run~ : PlannedLongRunHooks[T, S]? = None,
+  planner_system_prompt~ : String = default_planner_system_prompt(),
 ) -> Result[PlannedRLMResult[T, S], String] {
   run_planned_rlm_with_providers(
     input,
@@ -141,10 +141,10 @@ pub fn[T, S] run_planned_rlm_with_providers(
   prompt : String,
   planner_provider : &@llm.Provider,
   executor_provider : &@llm.Provider,
-  available_symbols? : Array[String] = [],
-  runtime_options? : RLMRunOptions? = None,
-  long_run? : PlannedLongRunHooks[T, S]? = None,
-  planner_system_prompt? : String = default_planner_system_prompt(),
+  available_symbols~ : Array[String] = [],
+  runtime_options~ : RLMRunOptions? = None,
+  long_run~ : PlannedLongRunHooks[T, S]? = None,
+  planner_system_prompt~ : String = default_planner_system_prompt(),
 ) -> Result[PlannedRLMResult[T, S], String] {
   let plan = create_plan_with_provider(
     input,
@@ -185,12 +185,12 @@ pub fn[T, S] run_planned_rlm_with_openai(
   input : String,
   prompt : String,
   api_key : String,
-  available_symbols? : Array[String] = [],
-  runtime_options? : RLMRunOptions? = None,
-  long_run? : PlannedLongRunHooks[T, S]? = None,
-  planner_system_prompt? : String = default_planner_system_prompt(),
-  planner_openai_options? : RLMOpenAIOptions = default_rlm_openai_options(),
-  executor_openai_options? : RLMOpenAIOptions? = None,
+  available_symbols~ : Array[String] = [],
+  runtime_options~ : RLMRunOptions? = None,
+  long_run~ : PlannedLongRunHooks[T, S]? = None,
+  planner_system_prompt~ : String = default_planner_system_prompt(),
+  planner_openai_options~ : RLMOpenAIOptions = default_rlm_openai_options(),
+  executor_openai_options~ : RLMOpenAIOptions? = None,
 ) -> Result[PlannedRLMResult[T, S], String] {
   let planner_provider = @llm_openai.OpenAIProvider::new(
     api_key,
@@ -230,14 +230,16 @@ fn parse_planner_plan_text(
   fallback_task : String,
   available_symbols : Array[String],
 ) -> RLMPlannerPlan {
-  let parsed = try? @json.parse(text)
+  let parsed = Ok(@json.parse(text)) catch { error => Err(error) }
   match parsed {
     Ok(value) =>
       coerce_planner_plan_from_json(value, fallback_task, available_symbols)
     Err(_) =>
       match openai_extract_first_json_object_text(text) {
         Some(object_text) => {
-          let nested = try? @json.parse(object_text)
+          let nested = Ok(@json.parse(object_text)) catch {
+            error => Err(error)
+          }
           match nested {
             Ok(value) =>
               coerce_planner_plan_from_json(
@@ -284,7 +286,7 @@ fn build_planner_request_payload(
 }
 
 ///|
-fn openai_cut_text(value : String, max_chars : Int) -> String {
+fn openai_cut_text(value : String, max_chars : Int32) -> String {
   if max_chars <= 0 {
     return ""
   }
@@ -297,7 +299,7 @@ fn openai_cut_text(value : String, max_chars : Int) -> String {
 }
 
 ///|
-fn openai_min_int(a : Int, b : Int) -> Int {
+fn openai_min_int(a : Int32, b : Int32) -> Int32 {
   if a < b {
     a
   } else {

@@ -1,11 +1,11 @@
 ///|
 test "run_long_improvement_loop updates baseline with best accepted" {
   let policy : ImprovementPolicy = {
-    objectives: [{ key: "score", direction: Minimize, weight: 1.0 }],
+    objectives: [{ key: "score", direction: Minimize, weight: 1.0, }],
     constraints: [],
     min_score_delta: 0.0,
   }
-  let baseline : MetricSnapshot = { metrics: { "score": 10.0 }, gates: {} }
+  let baseline : MetricSnapshot = { metrics: { "score": 10.0 }, gates: {}, }
 
   let report = run_long_improvement_loop(
     baseline,
@@ -15,13 +15,13 @@ test "run_long_improvement_loop updates baseline with best accepted" {
     true,
     fn(context) {
       if context.iteration == 0 {
-        [{ id: "improved", input: 5 }, { id: "worse", input: 20 }]
+        [{ id: "improved", input: 5, }, { id: "worse", input: 20, }]
       } else {
         []
       }
     },
     fn(candidate, _context) {
-      Ok({ metrics: { "score": candidate.input.to_double() }, gates: {} })
+      Ok({ metrics: { "score": candidate.input.to_double() }, gates: {}, })
     },
     fn(_accepted, state) { state },
   )
@@ -32,7 +32,7 @@ test "run_long_improvement_loop updates baseline with best accepted" {
 
 ///|
 test "build_policy_from_metric_symbols converts symbol specs to policy" {
-  let objectives : Array[ObjectiveMetricSymbol[Int, Int]] = [
+  let objectives : Array[ObjectiveMetricSymbol[Int32, Int32]] = [
     {
       key: "latency",
       direction: Minimize,
@@ -40,7 +40,7 @@ test "build_policy_from_metric_symbols converts symbol specs to policy" {
       read: fn(_candidate, _iteration, _state) { Ok(10.0) },
     },
   ]
-  let constraints : Array[ConstraintMetricSymbol[Int, Int]] = [
+  let constraints : Array[ConstraintMetricSymbol[Int32, Int32]] = [
     {
       key: "errors",
       comparator: Eq,
@@ -64,8 +64,8 @@ test "build_policy_from_metric_symbols converts symbol specs to policy" {
 
 ///|
 test "collect_metric_snapshot_by_symbols reads objective and constraint metrics" {
-  let candidate : ImprovementCandidate[Int] = { id: "c1", input: 3 }
-  let objectives : Array[ObjectiveMetricSymbol[Int, Int]] = [
+  let candidate : ImprovementCandidate[Int32] = { id: "c1", input: 3, }
+  let objectives : Array[ObjectiveMetricSymbol[Int32, Int32]] = [
     {
       key: "score",
       direction: Maximize,
@@ -75,7 +75,7 @@ test "collect_metric_snapshot_by_symbols reads objective and constraint metrics"
       },
     },
   ]
-  let constraints : Array[ConstraintMetricSymbol[Int, Int]] = [
+  let constraints : Array[ConstraintMetricSymbol[Int32, Int32]] = [
     {
       key: "errors",
       comparator: Eq,

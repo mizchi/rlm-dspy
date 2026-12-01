@@ -4,8 +4,8 @@
 ///|
 pub fn[T, S] build_policy_from_metric_symbols(
   objectives : Array[ObjectiveMetricSymbol[T, S]],
-  constraints? : Array[ConstraintMetricSymbol[T, S]] = [],
-  min_score_delta? : Double = 0.0,
+  constraints~ : Array[ConstraintMetricSymbol[T, S]] = [],
+  min_score_delta~ : Double = 0.0,
 ) -> ImprovementPolicy {
   let built_objectives : Array[ImprovementObjective] = []
   for row in objectives {
@@ -36,10 +36,10 @@ pub fn[T, S] build_policy_from_metric_symbols(
 ///|
 pub fn[T, S] collect_metric_snapshot_by_symbols(
   candidate : ImprovementCandidate[T],
-  iteration : Int,
+  iteration : Int32,
   state : S,
   objectives : Array[ObjectiveMetricSymbol[T, S]],
-  constraints? : Array[ConstraintMetricSymbol[T, S]] = [],
+  constraints~ : Array[ConstraintMetricSymbol[T, S]] = [],
 ) -> Result[MetricSnapshot, String] {
   let metrics : Map[String, Double] = {}
 
@@ -59,7 +59,7 @@ pub fn[T, S] collect_metric_snapshot_by_symbols(
     metrics.set(constraint.key, value)
   }
 
-  Ok({ metrics, gates: {} })
+  Ok({ metrics, gates: {}, })
 }
 
 ///|
@@ -67,7 +67,7 @@ pub fn[T, S] run_long_improvement_loop(
   baseline : MetricSnapshot,
   policy : ImprovementPolicy,
   initial_state : S,
-  max_iterations : Int,
+  max_iterations : Int32,
   stop_when_no_accept : Bool,
   generate_candidates : (LongRunIterationContext[T, S]) -> Array[
     ImprovementCandidate[T],

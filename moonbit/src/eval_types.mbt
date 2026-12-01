@@ -6,10 +6,10 @@ pub enum EvalMetric {
 
 ///|
 pub struct EvalBudgetPatch {
-  max_steps : Int?
-  max_sub_calls : Int?
-  max_depth : Int?
-  max_prompt_read_chars : Int?
+  max_steps : Int32?
+  max_sub_calls : Int32?
+  max_depth : Int32?
+  max_prompt_read_chars : Int32?
 }
 
 ///|

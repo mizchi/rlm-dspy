@@ -63,7 +63,7 @@ pub struct ImprovementContext[T] {
   baseline : MetricSnapshot
   baseline_score : Double
   accepted : Array[ImprovementResult[T]]
-  index : Int
+  index : Int32
 }
 
 ///|
@@ -88,7 +88,7 @@ pub struct ImprovementReport[T] {
 
 ///|
 pub struct LongRunIterationContext[T, S] {
-  iteration : Int
+  iteration : Int32
   state : S
   baseline : MetricSnapshot
   baseline_score : Double
@@ -110,7 +110,7 @@ pub struct ObjectiveMetricSymbol[T, S] {
   key : String
   direction : MetricDirection
   weight : Double
-  read : (ImprovementCandidate[T], Int, S) -> Result[Double, String]
+  read : (ImprovementCandidate[T], Int32, S) -> Result[Double, String]
 }
 
 ///|
@@ -119,13 +119,13 @@ pub struct ConstraintMetricSymbol[T, S] {
   comparator : MetricComparator
   value : Double
   source : ConstraintSource
-  read : (ImprovementCandidate[T], Int, S) -> Result[Double, String]
+  read : (ImprovementCandidate[T], Int32, S) -> Result[Double, String]
 }
 
 ///|
 pub struct RoundSummary {
   result_ids : Array[String]
-  accepted_count : Int
+  accepted_count : Int32
 }
 
 ///|
@@ -137,8 +137,8 @@ pub enum ProgramMode {
 ///|
 pub struct ProgramPlan {
   mode : ProgramMode
-  candidate_limit : Int
-  max_iterations : Int
+  candidate_limit : Int32
+  max_iterations : Int32
   stop_when_no_accept : Bool
 }
 

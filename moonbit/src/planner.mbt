@@ -49,7 +49,7 @@ pub fn coerce_planner_plan_from_json(
     LongRun =>
       match long_run {
         Some(_) => ()
-        None => plan = { ..plan, mode: Single }
+        None => plan = { ..plan, mode: Single, }
       }
     Single => ()
   }
@@ -59,20 +59,20 @@ pub fn coerce_planner_plan_from_json(
 ///|
 pub fn compile_plan_to_rlm_options(
   plan : RLMPlannerPlan,
-  base? : RLMRunOptions? = None,
+  base~ : RLMRunOptions? = None,
 ) -> RLMRunOptions {
   let mut out = match plan.profile {
     Some(profile) => build_profile_rlm_options(profile)
     None => default_rlm_options()
   }
-  out = { ..out, task: Some(plan.task) }
+  out = { ..out, task: Some(plan.task), }
   match plan.require_prompt_read_before_finalize {
-    Some(v) => out = { ..out, require_prompt_read_before_finalize: v }
+    Some(v) => out = { ..out, require_prompt_read_before_finalize: v, }
     None => ()
   }
   match plan.budget {
     Some(patch) =>
-      out = { ..out, budget: planner_apply_budget_patch(out.budget, patch) }
+      out = { ..out, budget: planner_apply_budget_patch(out.budget, patch), }
     None => ()
   }
 
@@ -98,10 +98,10 @@ pub fn compile_plan_to_rlm_options(
 ///|
 pub fn[T, S] run_planned_rlm(
   prompt : String,
-  complete : (Array[RLMChatMessage], Int) -> RLMDSL,
+  complete : (Array[RLMChatMessage], Int32) -> RLMDSL,
   plan : RLMPlannerPlan,
-  runtime_options? : RLMRunOptions? = None,
-  long_run? : PlannedLongRunHooks[T, S]? = None,
+  runtime_options~ : RLMRunOptions? = None,
+  long_run~ : PlannedLongRunHooks[T, S]? = None,
 ) -> Result[PlannedRLMResult[T, S], String] {
   match plan.mode {
     Single =>
@@ -215,7 +215,7 @@ fn planner_parse_long_run_spec(input : Json?) -> PlannerLongRunSpec? {
       _ => continue
     }
     let weight = planner_json_get_number(object, "weight").unwrap_or(1.0)
-    objectives.push({ key, direction, weight })
+    objectives.push({ key, direction, weight, })
   }
   if objectives.length() == 0 {
     return None
@@ -251,7 +251,7 @@ fn planner_parse_long_run_spec(input : Json?) -> PlannerLongRunSpec? {
           Some("delta_ratio") => DeltaRatio
           _ => Absolute
         }
-        constraints.push({ key, comparator, value, source })
+        constraints.push({ key, comparator, value, source, })
       }
     _ => ()
   }
@@ -314,7 +314,7 @@ fn planner_parse_budget_patch(row : Map[String, Json]) -> RLMBudgetPatch? {
     max_prompt_read_chars == None {
     return None
   }
-  Some({ max_steps, max_sub_calls, max_depth, max_prompt_read_chars })
+  Some({ max_steps, max_sub_calls, max_depth, max_prompt_read_chars, })
 }
 
 ///|
@@ -382,7 +382,7 @@ fn planner_json_get_number(row : Map[String, Json], key : String) -> Double? {
 }
 
 ///|
-fn planner_json_get_int(row : Map[String, Json], key : String) -> Int? {
+fn planner_json_get_int(row : Map[String, Json], key : String) -> Int32? {
   match planner_json_get_number(row, key) {
     Some(v) => Some(v.to_int())
     None => None

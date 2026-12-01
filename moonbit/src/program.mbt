@@ -63,7 +63,7 @@ pub fn[TPool, T, S] run_program(
       }
       logs.push("final baseline: " + format_metrics(final_baseline.metrics))
 
-      { plan, run: SingleRun(report), logs }
+      { plan, run: SingleRun(report), logs, }
     }
     LongRun => {
       let report = run_long_improvement_loop(
@@ -104,7 +104,7 @@ pub fn[TPool, T, S] run_program(
         "final baseline: " + format_metrics(report.final_baseline.metrics),
       )
 
-      { plan, run: LongRunRun(report), logs }
+      { plan, run: LongRunRun(report), logs, }
     }
   }
 }
@@ -133,7 +133,7 @@ fn[T] append_round_logs(
 }
 
 ///|
-fn[T] count_accepted(results : Array[ImprovementResult[T]]) -> Int {
+fn[T] count_accepted(results : Array[ImprovementResult[T]]) -> Int32 {
   let mut n = 0
   for row in results {
     if row.accepted {
@@ -170,7 +170,7 @@ fn[T] to_round_summaries(
         accepted_count += 1
       }
     }
-    out.push({ result_ids: ids, accepted_count })
+    out.push({ result_ids: ids, accepted_count, })
   }
   out
 }

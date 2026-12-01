@@ -29,8 +29,8 @@ priv enum ParsedDoc {
 ///|
 pub fn run_rlm(
   prompt : String,
-  complete : (Array[RLMChatMessage], Int) -> RLMDSL,
-  options? : RLMRunOptions = default_rlm_options(),
+  complete : (Array[RLMChatMessage], Int32) -> RLMDSL,
+  options~ : RLMRunOptions = default_rlm_options(),
 ) -> Result[RLMResultPack, String] {
   let prompt_id = "p-\{prompt.hash()}"
   let scratch : Map[String, Json] = {}
@@ -43,7 +43,7 @@ pub fn run_rlm(
       role: System,
       content: "You are an RLM controller. Emit one DSL op per step.",
     },
-    { role: User, content: build_initial_metadata(prompt_id, prompt, options) },
+    { role: User, content: build_initial_metadata(prompt_id, prompt, options), },
   ]
 
   let mut steps_used = options.budget.steps_used
@@ -63,7 +63,7 @@ pub fn run_rlm(
     let step = steps_used
 
     let dsl = complete(history, options.budget.depth)
-    history.push({ role: Assistant, content: dsl_debug(dsl) })
+    history.push({ role: Assistant, content: dsl_debug(dsl), })
 
     match
       exec_dsl(
@@ -145,8 +145,8 @@ pub fn run_rlm(
 ///|
 pub fn run_rlm_from_json(
   prompt : String,
-  complete_text : (Array[RLMChatMessage], Int) -> String,
-  options? : RLMRunOptions = default_rlm_options(),
+  complete_text : (Array[RLMChatMessage], Int32) -> String,
+  options~ : RLMRunOptions = default_rlm_options(),
 ) -> Result[RLMResultPack, String] {
   run_rlm(
     prompt,
@@ -169,13 +169,15 @@ pub fn run_rlm_from_json(
 
 ///|
 fn parse_json_with_first_object_fallback(text : String) -> Result[Json, String] {
-  let parsed = try? @json.parse(text)
+  let parsed = Ok(@json.parse(text)) catch { error => Err(error) }
   match parsed {
     Ok(value) => Ok(value)
     Err(_) =>
       match extract_first_json_object_text(text) {
         Some(object_text) => {
-          let nested = try? @json.parse(object_text)
+          let nested = Ok(@json.parse(object_text)) catch {
+            error => Err(error)
+          }
           match nested {
             Ok(value) => Ok(value)
             Err(_) => Err("invalid_json")
@@ -246,13 +248,13 @@ fn exec_dsl(
   docs : Map[String, ParsedDoc],
   cache : Map[String, String],
   trace : Array[RLMTraceEvent],
-  step : Int,
+  step : Int32,
   options : RLMRunOptions,
-  prompt_read_chars_used : Int,
-  sub_calls_used : Int,
+  prompt_read_chars_used : Int32,
+  sub_calls_used : Int32,
   prompt_was_read : Bool,
   final_output : String?,
-) -> Result[(String, Int, Int, Bool, String?), String] {
+) -> Result[(String, Int32, Int32, Bool, String?), String] {
   match dsl {
     PromptMeta => {
       let stdout = "prompt_id=\{prompt_id},length=\{prompt.length()}"
@@ -488,7 +490,7 @@ fn exec_dsl(
         None => false
       }
 
-      let indices : Array[Int] = []
+      let indices : Array[Int32] = []
       let out_headers : Array[String] = []
       for column in columns {
         let idx = match resolve_csv_column_index(csv, column) {
@@ -1026,7 +1028,7 @@ fn dsl_debug(dsl : RLMDSL) -> String {
 fn make_prompt_meta(
   prompt_id : String,
   prompt : String,
-  preview_chars : Int,
+  preview_chars : Int32,
 ) -> RLMPromptMeta {
   {
     prompt_id,
@@ -1039,7 +1041,7 @@ fn make_prompt_meta(
 fn make_stdout_meta(
   stdout : String,
   scratch : Map[String, Json],
-  preview_chars : Int,
+  preview_chars : Int32,
 ) -> RLMStdoutMeta {
   {
     length: stdout.length(),
@@ -1061,7 +1063,7 @@ fn scratch_keys(scratch : Map[String, Json]) -> Array[String] {
 }
 
 ///|
-fn cut_text(value : String, preview_chars : Int) -> String {
+fn cut_text(value : String, preview_chars : Int32) -> String {
   if preview_chars <= 0 {
     return ""
   }
@@ -1090,19 +1092,19 @@ fn build_initial_metadata(
 fn build_stdout_metadata(
   stdout : String,
   scratch : Map[String, Json],
-  step : Int,
+  step : Int32,
 ) -> String {
   let keys = scratch_keys(scratch).join(",")
   "kind=rlm_stdout step=\{step} stdout_length=\{stdout.length()} keys=\{keys}"
 }
 
 ///|
-fn build_error_metadata(error : String, step : Int) -> String {
+fn build_error_metadata(error : String, step : Int32) -> String {
   "kind=rlm_error step=\{step} error=\{error}"
 }
 
 ///|
-fn slice_clamped(prompt : String, start : Int, end : Int) -> String {
+fn slice_clamped(prompt : String, start : Int32, end : Int32) -> String {
   let n = prompt.length()
   let bounded_start = clamp_int(start, 0, n)
   let bounded_end = clamp_int(end, 0, n)
@@ -1119,8 +1121,12 @@ fn slice_clamped(prompt : String, start : Int, end : Int) -> String {
 }
 
 ///|
-fn find_all_indices(prompt : String, needle : String, from : Int) -> Array[Int] {
-  let hits : Array[Int] = []
+fn find_all_indices(
+  prompt : String,
+  needle : String,
+  from : Int32,
+) -> Array[Int32] {
+  let hits : Array[Int32] = []
   if needle == "" {
     return hits
   }
@@ -1156,7 +1162,7 @@ fn split_lines(text : String) -> Array[String] {
 }
 
 ///|
-fn chunk_lines(lines : Array[String], max_lines : Int) -> Array[String] {
+fn chunk_lines(lines : Array[String], max_lines : Int32) -> Array[String] {
   if max_lines <= 0 {
     return []
   }
@@ -1197,8 +1203,8 @@ fn split_whitespace_tokens(text : String) -> Array[String] {
 ///|
 fn chunk_tokens(
   tokens : Array[String],
-  max_tokens : Int,
-  overlap : Int,
+  max_tokens : Int32,
+  overlap : Int32,
 ) -> Array[String] {
   if max_tokens <= 0 {
     return []
@@ -1313,7 +1319,7 @@ fn parse_doc(prompt : String, format : String, delimiter : String) -> ParsedDoc 
 ///|
 fn parse_markdown_doc(prompt : String) -> MarkdownDoc {
   let lines = split_lines(prompt)
-  let headings : Array[(Int, Int, String)] = []
+  let headings : Array[(Int32, Int32, String)] = []
   for i in 0..<lines.length() {
     let line = lines[i]
     match parse_markdown_heading(line) {
@@ -1343,14 +1349,14 @@ fn parse_markdown_doc(prompt : String) -> MarkdownDoc {
       body_lines.push(lines[j])
     }
     let body = trim_blank_edges(body_lines).join("\n")
-    sections.push({ title, body })
+    sections.push({ title, body, })
   }
 
   { sections, }
 }
 
 ///|
-fn parse_markdown_heading(line : String) -> (Int, String)? {
+fn parse_markdown_heading(line : String) -> (Int32, String)? {
   let trimmed = normalize_scalar(line)
   if trimmed == "" {
     return None
@@ -1476,7 +1482,7 @@ fn parse_csv_doc(prompt : String, delimiter : String) -> CsvDoc {
     None => ()
   }
 
-  { delimiter, headers, rows: data_rows }
+  { delimiter, headers, rows: data_rows, }
 }
 
 ///|
@@ -1496,7 +1502,10 @@ fn find_markdown_section(doc : MarkdownDoc, title : String) -> String? {
 }
 
 ///|
-fn resolve_csv_column_index(csv : CsvDoc, column : Json) -> Result[Int, String] {
+fn resolve_csv_column_index(
+  csv : CsvDoc,
+  column : Json,
+) -> Result[Int32, String] {
   match column {
     Json::Number(v, ..) => {
       let idx = v.to_int()
@@ -1664,7 +1673,7 @@ fn parse_number(input : String) -> Double? {
   if trimmed == "" {
     return None
   }
-  let parsed = try? @json.parse(trimmed)
+  let parsed = Ok(@json.parse(trimmed)) catch { error => Err(error) }
   match parsed {
     Ok(Json::Number(v, ..)) => Some(v)
     _ => None
@@ -1874,7 +1883,7 @@ fn json_get_array(row : Map[String, Json], key : String) -> Array[Json]? {
 }
 
 ///|
-fn json_get_int(row : Map[String, Json], key : String) -> Int? {
+fn json_get_int(row : Map[String, Json], key : String) -> Int32? {
   match row.get(key) {
     Some(Json::Number(v, ..)) => Some(v.to_int())
     Some(Json::String(v)) =>
@@ -1968,7 +1977,7 @@ fn to_output_text(value : Json) -> String {
 }
 
 ///|
-fn min_int(a : Int, b : Int) -> Int {
+fn min_int(a : Int32, b : Int32) -> Int32 {
   if a < b {
     a
   } else {
@@ -1977,7 +1986,7 @@ fn min_int(a : Int, b : Int) -> Int {
 }
 
 ///|
-fn clamp_int(value : Int, min_value : Int, max_value : Int) -> Int {
+fn clamp_int(value : Int32, min_value : Int32, max_value : Int32) -> Int32 {
   if value < min_value {
     min_value
   } else if value > max_value {

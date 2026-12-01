@@ -1,6 +1,6 @@
 import {
-  "moonbitlang/core/json" @json,
-  "mizchi/llm" @llm,
+  "moonbitlang/core/json",
+  "mizchi/llm",
   "mizchi/llm/openai" @llm_openai,
 }
 
